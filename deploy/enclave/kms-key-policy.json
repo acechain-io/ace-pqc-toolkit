@@ -1,0 +1,35 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "Administer the key, but not use it",
+      "Effect": "Allow",
+      "Principal": { "AWS": "arn:aws:iam::ACCOUNT_ID:role/KEY_ADMIN_ROLE" },
+      "Action": [
+        "kms:Describe*", "kms:Get*", "kms:List*", "kms:PutKeyPolicy",
+        "kms:EnableKey", "kms:DisableKey", "kms:TagResource", "kms:UntagResource",
+        "kms:ScheduleKeyDeletion", "kms:CancelKeyDeletion"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "Encrypt the credential once, when enrolling",
+      "Effect": "Allow",
+      "Principal": { "AWS": "arn:aws:iam::ACCOUNT_ID:role/ENROLL_ROLE" },
+      "Action": "kms:Encrypt",
+      "Resource": "*"
+    },
+    {
+      "Sid": "Decrypt only into the measured enclave image",
+      "Effect": "Allow",
+      "Principal": { "AWS": "arn:aws:iam::ACCOUNT_ID:role/PARENT_INSTANCE_ROLE" },
+      "Action": "kms:Decrypt",
+      "Resource": "*",
+      "Condition": {
+        "StringEqualsIgnoreCase": {
+          "kms:RecipientAttestation:ImageSha384": "PCR0_OF_ace.eif"
+        }
+      }
+    }
+  ]
+}

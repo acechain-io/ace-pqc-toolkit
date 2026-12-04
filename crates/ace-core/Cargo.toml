@@ -1,0 +1,42 @@
+[package]
+name = "ace-core"
+version = "0.1.0"
+edition = "2021"
+description = "ACE-GF sealed-artifact core for ACE PQC Toolkit (256-bit REV profile)"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+ace-anchor = { version = "0.1.0", path = "../ace-anchor" }
+aes = { version = "0.8", features = ["zeroize"] }
+aes-gcm-siv = "0.11"
+aes-kw = { version = "0.2", features = ["alloc"] }
+argon2 = { version = "0.5", features = ["zeroize"] }
+base64 = "0.22"
+crypto-bigint = { version = "0.7", default-features = false, features = ["zeroize"] }
+ed25519-dalek = { version = "3", features = ["zeroize", "digest"] }
+fips203 = { version = "0.4", default-features = false, features = ["ml-kem-512", "ml-kem-768", "ml-kem-1024", "default-rng"] }
+fips204 = { version = "0.4", default-features = false, features = ["ml-dsa-44", "ml-dsa-65", "ml-dsa-87"] }
+fips205 = { version = "0.5", default-features = false, features = ["default-rng", "slh-dsa-sha2-128s"] }
+getrandom = "0.2"
+hkdf = "0.13"
+hmac = { version = "0.13", features = ["zeroize"] }
+libc = "0.2"
+p256 = { version = "0.14", features = ["ecdsa", "arithmetic"] }
+rsa = { version = "0.10", default-features = false, features = ["std", "encoding", "getrandom"] }
+sha2 = { version = "0.11", features = ["zeroize"] }
+unicode-normalization = "0.1"
+x25519-dalek = { version = "3", features = ["static_secrets"] }
+zeroize = { version = "1.8", features = ["derive"] }
+
+[dev-dependencies]
+getrandom04 = { package = "getrandom", version = "0.4", features = ["sys_rng"] }
+hex = "0.4"
+p384 = { version = "0.14", features = ["ecdsa", "arithmetic", "pkcs8"] }
+# PKCS#1 v1.5 signatures, for the held-key test agent only.
+rsa = { version = "0.10", default-features = false, features = ["pkcs1v15"] }
+
+# SLH-DSA and ML-DSA are too slow for the tests without optimization.
+# Only dependencies are optimized; this crate keeps its debug build.
+[profile.dev.package."*"]
+opt-level = 3

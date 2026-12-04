@@ -1,0 +1,21 @@
+[package]
+name = "ace-migrate"
+version = "0.1.0"
+edition = "2021"
+description = "Replace the key files of TLS servers with keys derived from an ACE sealed artifact"
+license = "Apache-2.0"
+publish = false
+
+[[bin]]
+name = "ace-migrate"
+path = "src/main.rs"
+
+[dependencies]
+glob = "0.3"
+instant-acme = { version = "0.8", default-features = false, features = ["hyper-rustls", "ring"] }
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["rt"] }
+x509-parser = "0.18"

@@ -1,0 +1,16 @@
+[package]
+name = "ace-anchor-wasm"
+version = "0.1.0"
+edition = "2021"
+description = "WebAssembly build of ace-anchor for browsers, extensions and Electron apps"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Must equal the version of the wasm-bindgen CLI that generates the bindings.
+wasm-bindgen = "=0.2.130"
+ace-anchor = { path = "../ace-anchor" }
+x509-cert = { version = "0.2", default-features = false }

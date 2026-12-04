@@ -1,0 +1,11 @@
+[package]
+name = "ace-anchor"
+version = "0.1.0"
+edition = "2021"
+description = "Verification of hash-only DANE trust anchors: Merkle proofs, SLH-DSA statements and client pins"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+fips205 = { version = "0.5", default-features = false, features = ["slh-dsa-sha2-128s"] }
+sha2 = "0.11"

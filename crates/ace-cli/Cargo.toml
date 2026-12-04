@@ -1,0 +1,15 @@
+[package]
+name = "ace-cli"
+version = "0.1.0"
+edition = "2021"
+description = "Seal, inspect, and rotate an ACE sealed artifact"
+license = "Apache-2.0"
+publish = false
+
+[[bin]]
+name = "ace"
+path = "src/main.rs"
+
+[dependencies]
+ace-core = { path = "../ace-core" }
+sha2 = "0.10"

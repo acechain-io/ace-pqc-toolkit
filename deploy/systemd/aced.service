@@ -1,0 +1,34 @@
+[Unit]
+Description=ACE identity daemon
+Before=nginx.service
+
+[Service]
+# A dedicated account. Callers must not run as this user.
+User=aced
+Group=aced
+ExecStart=/opt/ace/bin/aced --sa /etc/ace/identity.sa --socket /run/ace/aced.sock --policy /etc/ace/policy.conf
+# systemctl reload aced applies a changed policy without dropping the identity.
+ExecReload=/bin/kill -HUP $MAINPID
+# For an audit log, add LogsDirectory=ace and --audit /var/log/ace/audit.jsonl;
+# for signed policies, --policy-signer /etc/ace/policy-signer.pub.
+LoadCredential=passphrase:/etc/ace/passphrase
+Environment=ACE_CRED_SOURCE=file:%d/passphrase
+RuntimeDirectory=ace
+RuntimeDirectoryMode=0755
+Restart=on-failure
+
+LimitCORE=0
+LimitMEMLOCK=1M
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+MemoryDenyWriteExecute=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+RestrictAddressFamilies=AF_UNIX
+# Do not set PrivateUsers=: it changes the caller ids that aced sees.
+
+[Install]
+WantedBy=multi-user.target

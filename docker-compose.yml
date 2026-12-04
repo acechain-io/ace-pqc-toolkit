@@ -1,0 +1,19 @@
+services:
+  ace-nginx:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+    environment:
+      ACE_PASSPHRASE: "${ACE_PASSPHRASE:?set ACE_PASSPHRASE}"
+    volumes:
+      - ace-sa:/opt/ace/sa
+    ports:
+      - "8443:8443"
+      - "8444:8444"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+
+volumes:
+  ace-sa:

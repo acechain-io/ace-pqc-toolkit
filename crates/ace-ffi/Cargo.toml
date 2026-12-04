@@ -1,0 +1,15 @@
+[package]
+name = "ace-ffi"
+version = "0.1.0"
+edition = "2021"
+description = "C ABI for ace-core"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "ace_ffi"
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+ace-core = { path = "../ace-core" }
+zeroize = "1.8"

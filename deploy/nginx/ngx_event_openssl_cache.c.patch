@@ -1,0 +1,78 @@
+--- a/src/event/ngx_event_openssl_cache.c
++++ b/src/event/ngx_event_openssl_cache.c
+@@ -7,11 +7,13 @@
+ #include <ngx_config.h>
+ #include <ngx_core.h>
+ #include <ngx_event.h>
++#include <openssl/store.h>
+ 
+ 
+ #define NGX_SSL_CACHE_PATH    0
+ #define NGX_SSL_CACHE_DATA    1
+ #define NGX_SSL_CACHE_ENGINE  2
++#define NGX_SSL_CACHE_STORE   3
+ 
+ #define NGX_SSL_CACHE_DISABLED  (ngx_array_t *) (uintptr_t) -1
+ 
+@@ -443,6 +445,12 @@
+         && ngx_strncmp(path->data, "engine:", sizeof("engine:") - 1) == 0)
+     {
+         id->type = NGX_SSL_CACHE_ENGINE;
++
++    } else if (index == NGX_SSL_CACHE_PKEY
++        && (ngx_strncmp(path->data, "ace:", sizeof("ace:") - 1) == 0
++            || ngx_strncmp(path->data, "store:", sizeof("store:") - 1) == 0))
++    {
++        id->type = NGX_SSL_CACHE_STORE;
+ 
+     } else {
+         if (ngx_get_full_name(pool, (ngx_str_t *) &ngx_cycle->conf_prefix, path)
+@@ -712,6 +720,48 @@
+         return NULL;
+ 
+ #endif
++    }
++
++    if (id->type == NGX_SSL_CACHE_STORE) {
++        char             *uri;
++        OSSL_STORE_CTX   *store;
++        OSSL_STORE_INFO  *info;
++
++        uri = (char *) id->data;
++
++        if (ngx_strncmp(id->data, "store:", sizeof("store:") - 1) == 0) {
++            uri = (char *) id->data + sizeof("store:") - 1;
++        }
++
++        store = OSSL_STORE_open(uri, NULL, NULL, NULL, NULL);
++        if (store == NULL) {
++            *err = "OSSL_STORE_open() failed";
++            return NULL;
++        }
++
++        info = OSSL_STORE_load(store);
++        OSSL_STORE_close(store);
++
++        if (info == NULL) {
++            *err = "OSSL_STORE_load() failed";
++            return NULL;
++        }
++
++        if (OSSL_STORE_INFO_get_type(info) != OSSL_STORE_INFO_PKEY) {
++            OSSL_STORE_INFO_free(info);
++            *err = "store URI did not yield a private key";
++            return NULL;
++        }
++
++        pkey = OSSL_STORE_INFO_get1_PKEY(info);
++        OSSL_STORE_INFO_free(info);
++
++        if (pkey == NULL) {
++            *err = "OSSL_STORE_INFO_get1_PKEY() failed";
++            return NULL;
++        }
++
++        return pkey;
+     }
+ 
+     bio = ngx_ssl_cache_create_bio(id, err);

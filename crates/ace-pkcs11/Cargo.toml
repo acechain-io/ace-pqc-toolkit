@@ -1,0 +1,29 @@
+[package]
+name = "ace-pkcs11"
+version = "0.1.0"
+edition = "2021"
+description = "PKCS#11 module that signs with ACE keys held by aced or derived from a sealed artifact"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "ace_pkcs11"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ace-core = { path = "../ace-core" }
+cryptoki-sys = "0.5"
+# Checks that the points an agent returns are on their curves.
+p256 = { version = "0.14", default-features = false, features = ["arithmetic"] }
+p384 = { version = "0.14", default-features = false, features = ["arithmetic"] }
+sha1 = "0.11"
+sha2 = "0.11"
+zeroize = "1.8"
+
+[dev-dependencies]
+# Loads the built module in the integration test helper.
+libloading = "0.8"
+p256 = { version = "0.14", features = ["ecdsa"] }
+
+[profile.dev.package."*"]
+opt-level = 3
